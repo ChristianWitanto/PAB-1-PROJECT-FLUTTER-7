@@ -7,6 +7,7 @@ import 'package:flutter_wisata_candi_34/screens/main.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/profil.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/search_screen.dart';
 import 'package:flutter_wisata_candi_34/screens/sign_in.screen.dart';
+import 'package:flutter_wisata_candi_34/screens/sign_up.screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -45,7 +46,7 @@ class MyApp extends StatelessWidget {
         ).copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
         useMaterial3: true,
       ),
-      home: MainScreen(),
+      home: SignUpScreen(),
     );
   }
 }
