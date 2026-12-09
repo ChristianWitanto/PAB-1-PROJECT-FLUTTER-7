@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_34/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
 
@@ -14,6 +15,22 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+  void signIn() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String savedUsername = prefs.getString('username') ?? '';
+    final String savedPassword = prefs.getString('password') ?? '';
+
+    final String enteredUsername = _usernameController.text.trim();
+    final String enteredPassword = _passwordController.text.trim();
+    print(savedUsername);
+    if(enteredUsername.isEmpty || enteredPassword.isEmpty){
+      setState(() {
+        _errorText = "Nama Pengguna dan Password tidak boleh kosong";
+      });
+      return;
+    }
+  }
 
   String _errorText="";
   bool _isSignedIn=false;
@@ -63,11 +80,11 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 20,),
                   ElevatedButton(
                   onPressed: () { 
-                    final name = _usernameController.text.trim();
-                    if (name.isEmpty) return;
-                    context.read<AuthProvider>().signIn(name);
-                    Navigator.pop(context);
-
+                    // final name = _usernameController.text.trim();
+                    // if (name.isEmpty) return;
+                    // context.read<AuthProvider>().signIn(name);
+                    // Navigator.pop(context);
+                  SignInScreen();
                   } ,
                    child: const Text('Sign In')),
                   //todo 8 Sign up
@@ -82,7 +99,9 @@ class _SignInScreenState extends State<SignInScreen> {
                             style: const TextStyle(
                                 color: Colors.blue,
                                 decoration: TextDecoration.underline),
-                            recognizer: TapGestureRecognizer()..onTap = () {},
+                            recognizer: TapGestureRecognizer()..onTap = () {
+                              Navigator.pushNamed(context, '/signup');
+                            },
                           ),
                         ],
                       ),

@@ -3,21 +3,44 @@ import 'package:flutter_wisata_candi_34/models/candi.dart';
 import 'package:flutter_wisata_candi_34/providers/favorite_provider.dart';
 import 'package:flutter_wisata_candi_34/screens/profil.screen.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   final Candi candi;
 
   const DetailScreen({super.key, required this.candi});
 
+  @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
+  bool _isFavorite = false;
+  bool _isSignedIn = false;
+
+  Future<void> _toggleFavorite() async{
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    if(!_isSignedIn){
+      WidgetsBinding.instance.addPostFrameCallback((_){
+        Navigator.pushReplacementNamed(context, '/signin');
+      },);
+      return;
+    }
+  }
+
+  bool favoriteStatus = !_isFavorite;
+  
 
   @override
   Widget build(BuildContext context) {
     final isFav = context
     .watch<FavoriteProvider>()
-    .isFavorite(candi.name);
+    .isFavorite(widget.candi.name);
 
 
     return Scaffold(
+      
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -29,7 +52,7 @@ class DetailScreen extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: Image.asset(
-                      candi.imageAsset,
+                      widget.candi.imageAsset,
                       width: double.infinity,
                       height: 250,
                       fit: BoxFit.cover,
@@ -68,7 +91,7 @@ class DetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        candi.name,
+                        widget.candi.name,
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -76,7 +99,9 @@ class DetailScreen extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: () {
-                              context.read<FavoriteProvider>().toggle(candi.name);
+                              // context.read<FavoriteProvider>().toggle(widget.candi.name);
+
+                              _toggleFavorite();
                         },
                         icon: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -101,7 +126,7 @@ class DetailScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Text(": ${candi.location}"),
+                Text(": ${widget.candi.location}"),
               ],
             ),
             Row(
@@ -115,7 +140,7 @@ class DetailScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Text(": ${candi.built}"),
+                Text(": ${widget.candi.built}"),
               ],
             ),
             Row(
@@ -129,7 +154,7 @@ class DetailScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Text(": ${candi.type}"),
+                Text(": ${widget.candi.type}"),
               ],
             ),
             const SizedBox(height: 16),
@@ -140,7 +165,7 @@ class DetailScreen extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            Text(candi.description),
+            Text(widget.candi.description),
             // DetailGallery
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -158,7 +183,7 @@ class DetailScreen extends StatelessWidget {
                     height: 100,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: candi.imageUrls.length,
+                      itemCount: widget.candi.imageUrls.length,
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -167,7 +192,7 @@ class DetailScreen extends StatelessWidget {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: Image.network(
-                                candi.imageUrls[index],
+                                widget.candi.imageUrls[index],
                                 width: 100,
                                 height: 100,
                                 fit: BoxFit.cover,

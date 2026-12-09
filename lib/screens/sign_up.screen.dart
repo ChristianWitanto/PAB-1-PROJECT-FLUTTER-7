@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
   const new({super.key});
@@ -13,20 +14,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _namaController = TextEditingController();
 
-  String _errorText="";
-  bool _obscurePassword=true;
+  String _errorText = "";
+  bool _obscurePassword = true;
 
-  void signUp(){
+  void signUp() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     String nama = _namaController.text.trim();
     String username = _usernameController.text.trim();
     String password = _passwordController.text.trim();
 
-    if(password.length<8 || !password.contains(RegExp(r"[A-Z]")) 
-    || password.contains(RegExp(r"[a-z]"))
-    || password.contains(RegExp(r"[0-9]"))
-    || password.contains(RegExp(r"[@#$%^&*(),.?:{}|<>")))
-    {
-
+    if (password.length < 8 ||
+        !password.contains(RegExp(r"[A-Z]")) ||
+        password.contains(RegExp(r"[a-z]")) ||
+        password.contains(RegExp(r"[0-9]")) ||
+        password.contains(RegExp(r"[@#$%^&*(),.?:{}|<>"))) {
       setState(() {
         _errorText = "Min 8 Karakter,ada Huruf Kapital,ada huruf kecil,ada karakter khusus";
       });
@@ -35,13 +36,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() {
       _errorText = "";
     });
-    
-  print("Sign Up Berhasil");
-  print("Name : $nama");
-  print("Username : $username");
-  print("Password : $password");
-}
-  
+
+    // print("Sign Up Berhasil");
+    // print("Name : $nama");
+    // print("Username : $username");
+    // print("Password : $password");
+    prefs.setString('fulname', nama);
+    prefs.setString("username", username);
+    prefs.setString("password", password);
+    Navigator.pushReplacementNamed(context, '/signin');
+  }
+
   @override
   void dispose() {
     _namaController.dispose();
@@ -53,7 +58,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Sign Up'),) ,
+      appBar: AppBar(title: Text('Sign Up')),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -71,7 +76,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   //todo 5 Pengguna
-                  const SizedBox(height: 20,),
+                  const SizedBox(height: 20),
                   TextFormField(
                     controller: _usernameController,
                     decoration: InputDecoration(
@@ -79,53 +84,62 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 20,),
+                  const SizedBox(height: 20),
                   //todo 6 sandi
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
                       labelText: "Kata Sandi",
                       border: OutlineInputBorder(),
-                      errorText: _errorText.isNotEmpty ? _errorText: null,
+                      errorText: _errorText.isNotEmpty ? _errorText : null,
                       suffixIcon: IconButton(
                         onPressed: () {
                           setState(() {
-                              _obscurePassword= !_obscurePassword;
-                          });                    
-                        }, 
-                        icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility))
-                    ),
-                    obscureText: _obscurePassword,
-            
-                  ),
-                  //todo 7 Sign In
-                  const SizedBox(height: 20,),
-                  ElevatedButton(
-                  onPressed: () { 
-                    final name = _usernameController.text.trim();
-                    if (name.isEmpty) return;
-                    //context.read<AuthProvider>().signIn(name);
-                    //Navigator.pop(context);
-                    signUp();
-                  } ,
-                   child: const Text('Sign Up')),
-                  //todo 8 Sign up
-                  const SizedBox(height: 20,),
-                  RichText(
-                      text: TextSpan(
-                        text: 'Belum punya akun?',
-                        style: const TextStyle(fontSize: 16, color: Colors.deepPurple),
-                        children: [
-                          TextSpan(
-                            text: '(Login) disini.',
-                            style: const TextStyle(
-                                color: Colors.blue,
-                                decoration: TextDecoration.underline),
-                            recognizer: TapGestureRecognizer()..onTap = () {},
-                          ),
-                        ],
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
                       ),
                     ),
+                    obscureText: _obscurePassword,
+                  ),
+                  //todo 7 Sign In
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      final name = _usernameController.text.trim();
+                      if (name.isEmpty) return;
+                      //context.read<AuthProvider>().signIn(name);
+                      //Navigator.pop(context);
+                      signUp();
+                    },
+                    child: const Text('Sign Up'),
+                  ),
+                  //todo 8 Sign up
+                  const SizedBox(height: 20),
+                  RichText(
+                    text: TextSpan(
+                      text: 'Belum punya akun?',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.deepPurple,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: '(Login) disini.',
+                          style: const TextStyle(
+                            color: Colors.blue,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: TapGestureRecognizer()..onTap = () {},
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -135,4 +149,3 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
-  

@@ -18,9 +18,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int favoriteCandiCount=0;
 
   void signIn(){
-    setState(() {
-      isSignedIn=true;
-    });
+    // setState(() {
+    //   isSignedIn=true;
+    // });
+    Navigator.pushNamed(context, "/signin");
   }
 
   void signOut(){
@@ -35,7 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.watch<FavoriteProvider>().count;
 
     final auth = context.watch<AuthProvider>();
-
+    
     return Scaffold(
       body: Stack(
         children: [

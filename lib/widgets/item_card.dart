@@ -38,9 +38,12 @@ class ItemCard extends StatelessWidget {
                 candi.name,style:TextStyle(fontSize: 16,fontWeight: FontWeight.bold) ,),
             ),
             //todo 5
-            Text(
-              candi.type,style: TextStyle(fontSize: 16,fontWeight: FontWeight.bold),
-      
+            Padding(
+              padding: const EdgeInsets.only(left: 16,top : 8),
+              child: Text(
+                candi.type,style: TextStyle(fontSize: 16),
+                    
+              ),
             ),
           ],
         ),

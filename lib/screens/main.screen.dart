@@ -17,8 +17,8 @@ class _MainScreenState extends State<MainScreen> {
   final List<Widget> _children = [
     HomeScreen(),
     SearchScreen(),
-    ProfileScreen(),
     FavoriteScreen(),
+    ProfileScreen(),
   ];
   @override
   Widget build(BuildContext context) {
