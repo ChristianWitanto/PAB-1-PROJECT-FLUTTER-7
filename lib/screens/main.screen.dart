@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_34/screens/favorite.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/home.screen.dart';
-import 'package:flutter_wisata_candi_34/screens/profil.screen.dart';
+import 'package:flutter_wisata_candi_34/screens/profile.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/search_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -48,7 +48,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
           BottomNavigationBarItem(icon: Icon(
             Icons.person,color: Colors.deepPurple,),
-            label: "Person"
+            label: "Profile"
           ),
           ],
           selectedItemColor: Colors.deepPurple,

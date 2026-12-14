@@ -1,28 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_wisata_candi_34/data/candi_data.dart';
-import 'package:flutter_wisata_candi_34/providers/favorite_provider.dart' show FavoriteProvider;
-import 'package:flutter_wisata_candi_34/screens/detail.screen.dart';
+import 'package:flutter_wisata_candi_34/providers/auth_provider.dart';
+import 'package:flutter_wisata_candi_34/providers/favorite_provider.dart';
 import 'package:flutter_wisata_candi_34/screens/home.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/main.screen.dart';
-import 'package:flutter_wisata_candi_34/screens/profil.screen.dart';
-import 'package:flutter_wisata_candi_34/screens/search_screen.dart';
 import 'package:flutter_wisata_candi_34/screens/sign_in.screen.dart';
 import 'package:flutter_wisata_candi_34/screens/sign_up.screen.dart';
 import 'package:provider/provider.dart';
 
+
 void main() {
-  runApp(
-    MultiProvider(
+  runApp(MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => FavoriteProvider()),
-        //ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
       ],
       child: const MyApp(),
     ),
-  );
+);
 }
-  
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -31,7 +26,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wisata Candi 34',
+      title: 'Wisata Candi',
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(color: Colors.deepPurple),
@@ -41,19 +36,21 @@ class MyApp extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-        ).copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)
+            .copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
         useMaterial3: true,
       ),
+
+      // theme: ThemeData(
+      //   colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      // ),
       home: MainScreen(),
-      initialRoute: "/",
+      initialRoute: '/',
       routes: {
         '/homescreen' :(context) => const HomeScreen(),
         '/signin' :(context) => const SignInScreen(),
         '/signup' :(context) => const SignUpScreen()
-        
-        },
+      },
     );
   }
 }

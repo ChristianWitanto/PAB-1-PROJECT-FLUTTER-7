@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_wisata_candi_34/models/candi.dart';
 import 'package:flutter_wisata_candi_34/providers/favorite_provider.dart';
-import 'package:flutter_wisata_candi_34/screens/profil.screen.dart';
+import 'package:flutter_wisata_candi_34/screens/profile.screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,29 +18,54 @@ class _DetailScreenState extends State<DetailScreen> {
   bool _isFavorite = false;
   bool _isSignedIn = false;
 
-  Future<void> _toggleFavorite() async{
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-
-    if(!_isSignedIn){
-      WidgetsBinding.instance.addPostFrameCallback((_){
-        Navigator.pushReplacementNamed(context, '/signin');
-      },);
-      return;
-    }
+  void initState() {
+    super.initState();
+    _checkSignInStatus();
+    _loadFavoriteStatus();
   }
 
-  bool favoriteStatus = !_isFavorite;
-  
+  void _checkSignInStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool? signedIn = prefs.getBool('isSignedIn') ?? false;
+
+    setState(() {
+      _isSignedIn = signedIn;
+    });
+  }
+
+  void _loadFavoriteStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool? favorite = prefs.getBool('favorite_${widget.candi.name}') ?? false;
+    setState(() {
+      _isFavorite = favorite;
+    });
+  }
+
+  Future<void> _toggleFavorite() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    if (!_isSignedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushNamed(context, '/signin');
+      });
+      return;
+    }
+
+    bool favoriteStatus =
+        prefs.setBool('favorite_${widget.candi.name}', !_isFavorite) as bool;
+
+    setState(() {
+      _isFavorite = favoriteStatus;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isFav = context
-    .watch<FavoriteProvider>()
-    .isFavorite(widget.candi.name);
-
+    final isFav = context.watch<FavoriteProvider>().isFavorite(
+      widget.candi.name,
+    );
 
     return Scaffold(
-      
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -99,14 +124,18 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                       IconButton(
                         onPressed: () {
-                              // context.read<FavoriteProvider>().toggle(widget.candi.name);
-
-                              _toggleFavorite();
+                          // context.read<FavoriteProvider>().toggle(
+                          // widget.candi.name,
+                          // );
+                          _loadFavoriteStatus();
+                          _toggleFavorite();
                         },
                         icon: Icon(
-                          isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav ? Colors.red : null,
-                          ),
+                          _isSignedIn && _isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: _isSignedIn && _isFavorite ? Colors.red : null,
+                        ),
                       ),
                     ],
                   ),
@@ -216,15 +245,13 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const ProfileScreen()),
-            );
-          },
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+          );
+        },
         child: const Icon(Icons.person),
       ),
-
     );
   }
 }
